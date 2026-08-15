@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
-<modDesc descVersion="110">
+<modDesc descVersion="111">
     <author>Jos</author>
-    <version>1.0.0.0</version>
+    <version>1.0.1.0</version>
     <title>
         <en>Repopulate Fields</en>
         <de>Felder Neu Befüllen</de>
@@ -11,11 +11,14 @@
 
 Each field receives a random crop at a random growth stage, along with randomised soil conditions: spray level, plow level, lime level, weed state, and ground type. Grass-only fields always receive grass.
 
-Four options are available, both as console commands and as buttons in the in-game Settings menu:
+Five options are available, both as console commands and as buttons in the in-game Settings menu:
 - Repopulate All Fields (command: repopulateAllFields)
 - Repopulate Owned Fields (command: repopulateOwnedFields)
 - Repopulate Unowned Fields (command: repopulateUnownedFields)
 - Repopulate Current Field (command: repopulateCurrentField)
+- Repopulate All Fields To Grass (command: repopulateAllFieldsToGrass)
+
+The first four commands accept an optional fruit type, which is then used for every field instead of a random one, for example: repopulateOwnedFields WHEAT
 
 In multiplayer, admin rights are required to use any of these options.
 ]]>
@@ -24,11 +27,14 @@ In multiplayer, admin rights are required to use any of these options.
 
 Jedes Feld erhält eine zufällige Frucht in einem zufälligen Wachstumsstadium sowie zufällige Bodenbedingungen: Düngepegel, Pflügepegel, Kalkpegel, Unkrautzustand und Bodentyp. Reine Grünlandfelder erhalten immer Gras.
 
-Vier Optionen stehen zur Verfügung – sowohl als Konsolenbefehle als auch als Schaltflächen im Einstellungsmenü:
+Fünf Optionen stehen zur Verfügung – sowohl als Konsolenbefehle als auch als Schaltflächen im Einstellungsmenü:
 - Alle Felder neu befüllen (befehl: repopulateAllFields)
 - Eigene Felder neu befüllen (befehl: repopulateOwnedFields)
 - Fremde Felder neu befüllen (befehl: repopulateUnownedFields)
 - Aktuelles Feld neu befüllen (befehl: repopulateCurrentField)
+- Alle Felder zu Gras neu befüllen (befehl: repopulateAllFieldsToGrass)
+
+Die ersten vier Befehle akzeptieren eine optionale Fruchtart, die dann für jedes Feld anstelle einer zufälligen verwendet wird, zum Beispiel: repopulateOwnedFields WHEAT
 
 Im Mehrspieler-Modus sind Administratorrechte erforderlich, um diese Optionen zu nutzen.
 ]]>

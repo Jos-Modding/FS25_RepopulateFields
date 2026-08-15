@@ -9,5 +9,7 @@
         <e k="repopulateUnownedFields_button" v="Neu befüllen"/>
         <e k="repopulateCurrentField_title" v="Aktuelles Feld"/>
         <e k="repopulateCurrentField_button" v="Neu befüllen"/>
+        <e k="repopulateAllFieldsToGrass_title" v="Alle Felder zu Gras"/>
+        <e k="repopulateAllFieldsToGrass_button" v="Neu befüllen"/>
     </elements>
 </l10n>

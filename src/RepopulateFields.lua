@@ -7,10 +7,11 @@ local RepopulateFields_mt = Class(RepopulateFields)
 function RepopulateFields.new()
     local self = setmetatable({}, RepopulateFields_mt)
 
-    addConsoleCommand("repopulateAllFields", "Repopulates all fields", "consoleCommandRepopulateAllFields", RepopulateFields)
-    addConsoleCommand("repopulateOwnedFields", "Repopulates all owned fields", "consoleCommandRepopulateOwnedFields", RepopulateFields)
-    addConsoleCommand("repopulateUnownedFields", "Repopulates all unowned fields", "consoleCommandRepopulateUnownedFields", RepopulateFields)
-    addConsoleCommand("repopulateCurrentField", "Repopulates the current field the player is in", "consoleCommandRepopulateCurrentField", RepopulateFields)
+    addConsoleCommand("repopulateAllFields", "Repopulates all fields", "consoleCommandRepopulateAllFields", RepopulateFields, "[fruitType]")
+    addConsoleCommand("repopulateOwnedFields", "Repopulates all owned fields", "consoleCommandRepopulateOwnedFields", RepopulateFields, "[fruitType]")
+    addConsoleCommand("repopulateUnownedFields", "Repopulates all unowned fields", "consoleCommandRepopulateUnownedFields", RepopulateFields, "[fruitType]")
+    addConsoleCommand("repopulateCurrentField", "Repopulates the current field the player is in", "consoleCommandRepopulateCurrentField", RepopulateFields, "[fruitType]")
+    addConsoleCommand("repopulateAllFieldsToGrass", "Repopulates all fields with grass", "consoleCommandRepopulateAllFieldsToGrass", RepopulateFields)
 
     RepopulateFields:extendSettingsScreen()
 
@@ -23,7 +24,7 @@ function RepopulateFields:isAdmin()
 end
 
 ---
-function RepopulateFields:consoleCommandRepopulateAllFields()
+function RepopulateFields:consoleCommandRepopulateAllFields(fruitType)
     if not RepopulateFields:isAdmin() then
         Logging.warning("[RepopulateFields]: Admin permission required")
         return
@@ -35,11 +36,11 @@ function RepopulateFields:consoleCommandRepopulateAllFields()
         table.insert(fields, field)
     end
 
-    RepopulateFields:repopulateFields(fields)
+    return RepopulateFields:repopulateFields(fields, fruitType)
 end
 
 ---
-function RepopulateFields:consoleCommandRepopulateOwnedFields()
+function RepopulateFields:consoleCommandRepopulateOwnedFields(fruitType)
     if not RepopulateFields:isAdmin() then
         Logging.warning("[RepopulateFields]: Admin permission required")
         return
@@ -53,11 +54,11 @@ function RepopulateFields:consoleCommandRepopulateOwnedFields()
         end
     end
 
-    RepopulateFields:repopulateFields(fields)
+    return RepopulateFields:repopulateFields(fields, fruitType)
 end
 
 ---
-function RepopulateFields:consoleCommandRepopulateUnownedFields()
+function RepopulateFields:consoleCommandRepopulateUnownedFields(fruitType)
     if not RepopulateFields:isAdmin() then
         Logging.warning("[RepopulateFields]: Admin permission required")
         return
@@ -71,11 +72,11 @@ function RepopulateFields:consoleCommandRepopulateUnownedFields()
         end
     end
 
-    RepopulateFields:repopulateFields(fields)
+    return RepopulateFields:repopulateFields(fields, fruitType)
 end
 
 ---
-function RepopulateFields:consoleCommandRepopulateCurrentField()
+function RepopulateFields:consoleCommandRepopulateCurrentField(fruitType)
     if not RepopulateFields:isAdmin() then
         Logging.warning("[RepopulateFields]: Admin permission required")
         return
@@ -84,20 +85,91 @@ function RepopulateFields:consoleCommandRepopulateCurrentField()
     local fields = {}
     local fieldId = g_fieldManager:getFieldIdAtPlayerPosition()
 
-    if fieldId ~= nil then
-        local field = g_fieldManager:getFieldById(fieldId)
-        table.insert(fields, field)
-
-        RepopulateFields:repopulateFields(fields)
+    if fieldId == nil then
+        return "No field at player position"
     end
+
+    table.insert(fields, g_fieldManager:getFieldById(fieldId))
+
+    return RepopulateFields:repopulateFields(fields, fruitType)
 end
 
 ---
-function RepopulateFields:repopulateFields(fields)
-    Logging.devInfo("[RepopulateFields]: Repopulating fields")
+function RepopulateFields:consoleCommandRepopulateAllFieldsToGrass()
+    if not RepopulateFields:isAdmin() then
+        Logging.warning("[RepopulateFields]: Admin permission required")
+        return
+    end
+
+    local fields = {}
+
+    for _, field in pairs(g_fieldManager:getFields()) do
+        table.insert(fields, field)
+    end
+
+    return RepopulateFields:repopulateFields(fields, FruitType.GRASS)
+end
+
+--- Resolves a fruit type index from an index, a name or a fruit type description.
+--- Console arguments arrive as strings, so numeric strings are accepted as indices too.
+function RepopulateFields:resolveFruitTypeIndex(fruitType)
+    if fruitType == nil then
+        return nil
+    end
+
+    if type(fruitType) == "table" then
+        return fruitType.index
+    end
+
+    if type(fruitType) == "string" then
+        local index = g_fruitTypeManager:getFruitTypeIndexByName(fruitType)
+
+        if index ~= nil then
+            return index
+        end
+
+        fruitType = tonumber(fruitType)
+
+        if fruitType == nil then
+            return nil
+        end
+    end
+
+    return g_fruitTypeManager:getFruitTypeByIndex(fruitType) ~= nil and fruitType or nil
+end
+
+--- Comma separated list of fruit type names that can be seeded on fields.
+function RepopulateFields:getSeedableFruitTypeNames()
+    local names = {}
+
+    for _, index in ipairs(g_fieldManager.availableFruitTypeIndices) do
+        table.insert(names, g_fruitTypeManager:getFruitTypeNameByIndex(index))
+    end
+
+    table.sort(names)
+
+    return table.concat(names, ", ")
+end
+
+--- Repopulates the given fields. When fruitType is given (index, name or description) every field
+--- gets that fruit instead of a random one, otherwise a random available fruit is picked per field.
+function RepopulateFields:repopulateFields(fields, fruitType)
+    local fixedFruitIndex = nil
+
+    if fruitType ~= nil then
+        fixedFruitIndex = RepopulateFields:resolveFruitTypeIndex(fruitType)
+
+        if fixedFruitIndex == nil then
+            return string.format("Unknown fruit type '%s'. Available: %s", tostring(fruitType), RepopulateFields:getSeedableFruitTypeNames())
+        end
+    end
+
+    local fruitName = fixedFruitIndex ~= nil and g_fruitTypeManager:getFruitTypeNameByIndex(fixedFruitIndex) or "random"
+    Logging.devInfo("[RepopulateFields]: Repopulating fields with %s fruit", fruitName)
+
     for _, field in pairs(fields) do
         g_asyncTaskManager:addTask(function()
-            local fruitIndex = table.getRandomElement(g_fieldManager.availableFruitTypeIndices)
+            local fruitIndex = fixedFruitIndex or table.getRandomElement(g_fieldManager.availableFruitTypeIndices)
 
             if field.grassMissionOnly then
                 fruitIndex = FruitType.GRASS
@@ -110,6 +182,12 @@ function RepopulateFields:repopulateFields(fields)
             end
 
             local growthState = fruitTypeDesc:getRandomInitialState(g_currentMission.missionInfo.growthMode)
+
+            -- Seasonal growth returns no initial state out of season, which would leave the field
+            -- empty. A fixed fruit was asked for explicitly, so force a growth state instead.
+            if growthState == nil and fixedFruitIndex ~= nil then
+                growthState = math.random(1, fruitTypeDesc.numGrowthStates)
+            end
             local weedState = 0
             local stoneLevel = 0
             local groundType = FieldGroundType.SOWN
@@ -165,6 +243,8 @@ function RepopulateFields:repopulateFields(fields)
             g_fieldManager:addFieldUpdateTask(task)
         end)
     end
+
+    return string.format("Repopulating %d field(s) with %s fruit", #fields, fruitName)
 end
 
 ---
@@ -195,10 +275,11 @@ function RepopulateFields:extendSettingsScreen()
         RepopulateFields:addButtonSettingsOption(scrollPanel, settingsPage, "repopulateOwnedFields", RepopulateFields.consoleCommandRepopulateOwnedFields),
         RepopulateFields:addButtonSettingsOption(scrollPanel, settingsPage, "repopulateUnownedFields", RepopulateFields.consoleCommandRepopulateUnownedFields),
         RepopulateFields:addButtonSettingsOption(scrollPanel, settingsPage, "repopulateCurrentField", RepopulateFields.consoleCommandRepopulateCurrentField),
+        RepopulateFields:addButtonSettingsOption(scrollPanel, settingsPage, "repopulateAllFieldsToGrass", RepopulateFields.consoleCommandRepopulateAllFieldsToGrass),
     }
 
     UIHelper.registerFocusControls(controls, scrollPanel)
-    local buttonNames = {"repopulateAllFields", "repopulateOwnedFields", "repopulateUnownedFields", "repopulateCurrentField"}
+    local buttonNames = {"repopulateAllFields", "repopulateOwnedFields", "repopulateUnownedFields", "repopulateCurrentField", "repopulateAllFieldsToGrass"}
 
     InGameMenuSettingsFrame.onFrameOpen = Utils.appendedFunction(InGameMenuSettingsFrame.onFrameOpen, function(frame)
         local disabled = not RepopulateFields:isAdmin()
