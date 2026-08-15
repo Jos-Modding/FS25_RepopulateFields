@@ -171,10 +171,9 @@ function RepopulateFields:repopulateFields(fields, fruitType)
         g_asyncTaskManager:addTask(function()
             local fruitIndex = fixedFruitIndex or table.getRandomElement(g_fieldManager.availableFruitTypeIndices)
 
-            if field.grassMissionOnly then
-                fruitIndex = FruitType.GRASS
-            end
-
+            -- Grass mission fields are deliberately not forced to grass here. The base game does
+            -- that so NPC grass missions keep working, but it makes every repopulate on such a
+            -- field land on grass again, which looks like nothing happened.
             local fruitTypeDesc = g_fruitTypeManager:getFruitTypeByIndex(fruitIndex)
 
             if fruitTypeDesc == nil then
@@ -208,7 +207,10 @@ function RepopulateFields:repopulateFields(fields, fruitType)
 
                 groundType = fruitTypeDesc:getGrowthStateGroundType(growthState) or groundType
             else
-                fruitIndex = nil
+                -- UNKNOWN instead of nil: nil leaves the current crop standing on an otherwise
+                -- cultivated or plowed field. UNKNOWN clears it within this same update task.
+                fruitIndex = FruitType.UNKNOWN
+                growthState = 0
                 groundType = math.random() < 0.5 and FieldGroundType.CULTIVATED or FieldGroundType.PLOWED
 
                 if groundType == FieldGroundType.PLOWED then
