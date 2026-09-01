@@ -21,8 +21,7 @@ Five options are available, both as console commands and as buttons in the in-ga
 The first four commands accept an optional fruit type, which is then used for every field instead of a random one, for example: repopulateOwnedFields WHEAT
 
 In multiplayer, admin rights are required to use any of these options.
-]]>
-        </en>
+]]></en>
         <de><![CDATA[Repopulate Fields ermöglicht es, Felder mit einem einzigen Knopfdruck in einen zufälligen Zustand zurückzusetzen.
 
 Jedes Feld erhält eine zufällige Frucht in einem zufälligen Wachstumsstadium sowie zufällige Bodenbedingungen: Düngepegel, Pflügepegel, Kalkpegel, Unkrautzustand und Bodentyp. Reine Grünlandfelder erhalten immer Gras.
@@ -37,14 +36,13 @@ Fünf Optionen stehen zur Verfügung – sowohl als Konsolenbefehle als auch als
 Die ersten vier Befehle akzeptieren eine optionale Fruchtart, die dann für jedes Feld anstelle einer zufälligen verwendet wird, zum Beispiel: repopulateOwnedFields WHEAT
 
 Im Mehrspieler-Modus sind Administratorrechte erforderlich, um diese Optionen zu nutzen.
-]]>
-        </de>
+]]></de>
     </description>
-    <iconFilename>icon_RepopulateFields.dds</iconFilename>
+    <iconFilename>icon_RepopulateFields.png</iconFilename>
     <multiplayer supported="true"/>
     <l10n filenamePrefix="l10n/l10n"/>
     <extraSourceFiles>
-        <sourceFile filename="src/UIHelper.lua"/><!-- Credits to Argsy Gaming -->
+        <sourceFile filename="src/UIHelper.lua"/> <!-- Credits to Argsy Gaming -->
         <sourceFile filename="src/main.lua"/>
     </extraSourceFiles>
 </modDesc>
